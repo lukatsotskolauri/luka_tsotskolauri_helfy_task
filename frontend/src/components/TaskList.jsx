@@ -192,9 +192,13 @@ function TaskList({ tasks, filter, paused, onToggle, onEdit, onDelete }) {
   return (
     <section className="task-list">
       <div className="task-list-controls">
-        <button onClick={() => goToCard(-1)}>‹</button>
+        <button className="task-list-arrow" onClick={() => goToCard(-1)}>
+          ‹
+        </button>
         <button onClick={togglePlay}>{isPlaying ? 'Pause' : 'Play'}</button>
-        <button onClick={() => goToCard(1)}>›</button>
+        <button className="task-list-arrow" onClick={() => goToCard(1)}>
+          ›
+        </button>
       </div>
 
       <div

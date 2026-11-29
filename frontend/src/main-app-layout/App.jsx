@@ -143,7 +143,17 @@ function App() {
 
       <TaskFilter filter={filter} counts={counts} onChange={setFilter} />
 
-      {loading && <p className="loading">Loading tasks...</p>}
+      {loading && (
+        <div className="skeleton-list" aria-label="Loading tasks">
+          {[1, 2, 3, 4].map((n) => (
+            <div className="skeleton-card" key={n}>
+              <div className="skeleton-line short" />
+              <div className="skeleton-line medium" />
+              <div className="skeleton-line" />
+            </div>
+          ))}
+        </div>
+      )}
       {!loading && !error && (
         <TaskList
           tasks={filteredTasks}
