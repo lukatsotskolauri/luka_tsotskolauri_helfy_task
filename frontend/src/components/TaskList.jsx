@@ -17,7 +17,7 @@ function easeOutCubic(t) {
   return 1 - Math.pow(1 - t, 3)
 }
 
-function TaskList({ tasks, filter, onToggle, onEdit, onDelete }) {
+function TaskList({ tasks, filter, paused, onToggle, onEdit, onDelete }) {
   const viewportRef = useRef(null)
   const trackRef = useRef(null)
   const offsetRef = useRef(0)
@@ -26,7 +26,10 @@ function TaskList({ tasks, filter, onToggle, onEdit, onDelete }) {
   const animRef = useRef(null)
   const dragRef = useRef(null)
   const draggedRef = useRef(false)
-  const pausedRef = useRef(false)
+  const hoverRef = useRef(false)
+  const focusRef = useRef(false)
+  const dialogOpenRef = useRef(false)
+  const pausedRef = useRef(paused)
   const playingRef = useRef(!reducedMotion)
 
   const [isPlaying, setIsPlaying] = useState(!reducedMotion)
@@ -70,7 +73,14 @@ function TaskList({ tasks, filter, onToggle, onEdit, onDelete }) {
         const progress = anim.duration ? Math.min(Math.max((now - anim.start) / anim.duration, 0), 1) : 1
         offsetRef.current = anim.from + (anim.to - anim.from) * easeOutCubic(progress)
         if (progress === 1) animRef.current = null
-      } else if (playingRef.current && !pausedRef.current && !dragRef.current) {
+      } else if (
+        playingRef.current &&
+        !hoverRef.current &&
+        !focusRef.current &&
+        !dialogOpenRef.current &&
+        !pausedRef.current &&
+        !dragRef.current
+      ) {
         offsetRef.current += SPEED * dt
       }
 
@@ -81,6 +91,40 @@ function TaskList({ tasks, filter, onToggle, onEdit, onDelete }) {
     frameId = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(frameId)
   }, [hasTasks])
+
+  // Runs a frame later so the DOM already reflects a closed modal or a removed card.
+  // Removed elements never fire focusout/mouseleave, so the flags are re-read from the DOM.
+  function syncPauseFlags() {
+    requestAnimationFrame(() => {
+      const viewport = viewportRef.current
+      if (!viewport) return
+      const active = document.activeElement
+      hoverRef.current = viewport.matches(':hover')
+      focusRef.current = viewport.contains(active) && active.matches(':focus-visible')
+    })
+  }
+
+  useEffect(() => {
+    pausedRef.current = paused
+    if (!paused) syncPauseFlags()
+  }, [paused])
+
+  useEffect(() => {
+    syncPauseFlags()
+  }, [tasks])
+
+  function handleDialogChange(open) {
+    dialogOpenRef.current = open
+    if (!open) syncPauseFlags()
+  }
+
+  function handleFocus(e) {
+    if (e.target.matches(':focus-visible')) focusRef.current = true
+  }
+
+  function handleBlur(e) {
+    if (!e.currentTarget.contains(e.relatedTarget)) focusRef.current = false
+  }
 
   function animateTo(target) {
     animRef.current = {
@@ -158,10 +202,10 @@ function TaskList({ tasks, filter, onToggle, onEdit, onDelete }) {
         ref={viewportRef}
         tabIndex={0}
         onKeyDown={handleKeyDown}
-        onMouseEnter={() => (pausedRef.current = true)}
-        onMouseLeave={() => (pausedRef.current = false)}
-        onFocus={() => (pausedRef.current = true)}
-        onBlur={() => (pausedRef.current = false)}
+        onMouseEnter={() => (hoverRef.current = true)}
+        onMouseLeave={() => (hoverRef.current = false)}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -173,7 +217,13 @@ function TaskList({ tasks, filter, onToggle, onEdit, onDelete }) {
           {Array.from({ length: copies }, (_, copy) =>
             tasks.map((task) => (
               <div className="task-list-slide" key={`${copy}-${task.id}`}>
-                <TaskItem task={task} onToggle={onToggle} onEdit={onEdit} onDelete={onDelete} />
+                <TaskItem
+                  task={task}
+                  onToggle={onToggle}
+                  onEdit={onEdit}
+                  onDelete={onDelete}
+                  onDialogChange={handleDialogChange}
+                />
               </div>
             )),
           )}

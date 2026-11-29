@@ -10,7 +10,7 @@
   padding: 8px 0;
   cursor: grab;
   touch-action: pan-y;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+
   mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
 }
 

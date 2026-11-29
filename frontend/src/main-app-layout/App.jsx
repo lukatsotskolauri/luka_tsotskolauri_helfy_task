@@ -120,6 +120,7 @@ function App() {
         <TaskList
           tasks={filteredTasks}
           filter={filter}
+          paused={isFormOpen}
           onToggle={handleToggle}
           onEdit={openEditForm}
           onDelete={handleDelete}
