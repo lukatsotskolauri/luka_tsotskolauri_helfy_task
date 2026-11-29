@@ -1,0 +1,75 @@
+.task-form-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 100;
+}
+
+.task-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(90vw, 420px);
+  padding: 24px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.task-form h2 {
+  margin: 0 0 8px;
+}
+
+.task-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.task-form-field input,
+.task-form-field textarea {
+  padding: 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: normal;
+}
+
+.task-form-field textarea {
+  resize: vertical;
+}
+
+.task-form-priorities {
+  display: flex;
+  gap: 8px;
+}
+
+.task-form-priorities button {
+  flex: 1;
+  font-weight: normal;
+  text-transform: capitalize;
+}
+
+.task-form-priorities button.active {
+  border-color: #4f46e5;
+  background: #eef2ff;
+  color: #4338ca;
+}
+
+.task-form-error {
+  margin: 0;
+  font-size: 13px;
+  color: #dc2626;
+}
+
+.task-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import TaskFilter from '../components/TaskFilter.jsx'
 import TaskForm from '../components/TaskForm.jsx'
 import TaskList from '../components/TaskList.jsx'
@@ -9,6 +9,7 @@ import {
   deleteTask,
   toggleTask,
 } from '../services/taskService.js'
+import '../styles/App.css'
 
 function App() {
   const [tasks, setTasks] = useState([])
@@ -17,6 +18,8 @@ function App() {
   const [error, setError] = useState(null)
   const [editingTask, setEditingTask] = useState(null)
   const [isFormOpen, setIsFormOpen] = useState(false)
+  const [toast, setToast] = useState(null)
+  const toastTimerRef = useRef(null)
 
   function loadTasks() {
     return getTasks()
@@ -35,6 +38,12 @@ function App() {
     loadTasks()
   }
 
+  function showToast(message, type = 'success') {
+    clearTimeout(toastTimerRef.current)
+    setToast({ message, type })
+    toastTimerRef.current = setTimeout(() => setToast(null), 3000)
+  }
+
   function openCreateForm() {
     setEditingTask(null)
     setIsFormOpen(true)
@@ -50,23 +59,22 @@ function App() {
     setIsFormOpen(false)
   }
 
-  async function handleCreate(data) {
+  async function handleSubmit(data) {
     try {
-      const created = await createTask(data)
-      setTasks((prev) => [...prev, created])
+      if (editingTask) {
+        const updated = await updateTask(editingTask.id, data)
+        setTasks((prev) => prev.map((task) => (task.id === updated.id ? updated : task)))
+        showToast('Task updated')
+      } else {
+        const created = await createTask(data)
+        setTasks((prev) => [...prev, created])
+        showToast('Task created')
+      }
       closeForm()
     } catch (err) {
-      setError(err.message)
-    }
-  }
-
-  async function handleUpdate(id, data) {
-    try {
-      const updated = await updateTask(id, data)
-      setTasks((prev) => prev.map((task) => (task.id === id ? updated : task)))
-      closeForm()
-    } catch (err) {
-      setError(err.message)
+      showToast(err.message, 'error')
+      // Rethrow so the form stays open and shows the error.
+      throw err
     }
   }
 
@@ -74,8 +82,9 @@ function App() {
     try {
       await deleteTask(id)
       setTasks((prev) => prev.filter((task) => task.id !== id))
+      showToast('Task deleted')
     } catch (err) {
-      setError(err.message)
+      showToast(err.message, 'error')
     }
   }
 
@@ -83,13 +92,18 @@ function App() {
     try {
       const toggled = await toggleTask(id)
       setTasks((prev) => prev.map((task) => (task.id === id ? toggled : task)))
+      showToast(toggled.completed ? 'Task completed' : 'Task marked as pending')
     } catch (err) {
-      setError(err.message)
+      showToast(err.message, 'error')
     }
   }
 
-  function handleSubmit(data) {
-    return editingTask ? handleUpdate(editingTask.id, data) : handleCreate(data)
+  const pendingCount = tasks.filter((task) => !task.completed).length
+  const highPriorityCount = tasks.filter((task) => task.priority === 'high').length
+  const counts = {
+    all: tasks.length,
+    pending: pendingCount,
+    completed: tasks.length - pendingCount,
   }
 
   const filteredTasks = tasks.filter((task) => {
@@ -101,8 +115,23 @@ function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>Task Manager</h1>
-        <button onClick={openCreateForm}>+ New task</button>
+        <div>
+          <h1>Task Manager</h1>
+          <div className="app-stats">
+            <span>
+              <strong>{tasks.length}</strong> total
+            </span>
+            <span>
+              <strong>{pendingCount}</strong> pending
+            </span>
+            <span>
+              <strong>{highPriorityCount}</strong> high priority
+            </span>
+          </div>
+        </div>
+        <button className="primary-button" onClick={openCreateForm}>
+          + New task
+        </button>
       </header>
 
       {error && (
@@ -112,11 +141,10 @@ function App() {
         </div>
       )}
 
-      <TaskFilter filter={filter} onChange={setFilter} />
+      <TaskFilter filter={filter} counts={counts} onChange={setFilter} />
 
-      {loading ? (
-        <p className="loading">Loading tasks...</p>
-      ) : (
+      {loading && <p className="loading">Loading tasks...</p>}
+      {!loading && !error && (
         <TaskList
           tasks={filteredTasks}
           filter={filter}
@@ -129,6 +157,12 @@ function App() {
 
       {isFormOpen && (
         <TaskForm task={editingTask} onSubmit={handleSubmit} onCancel={closeForm} />
+      )}
+
+      {toast && (
+        <div className={`toast toast-${toast.type}`} role="status">
+          {toast.message}
+        </div>
       )}
     </div>
   )
