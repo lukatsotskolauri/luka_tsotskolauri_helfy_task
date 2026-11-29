@@ -140,24 +140,30 @@ function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <div>
-          <h1>Task Manager</h1>
-          <div className="app-stats">
-            <span>
-              <strong>{tasks.length}</strong> total
-            </span>
-            <span>
-              <strong>{pendingCount}</strong> pending
-            </span>
-            <span>
-              <strong>{highPriorityCount}</strong> high priority
-            </span>
-          </div>
-        </div>
+        <h1>Task Manager</h1>
         <button className="primary-button" onClick={openCreateForm}>
           + New task
         </button>
       </header>
+
+      <div className="stats">
+        <div className="stat-card">
+          <span className="stat-label total">Total</span>
+          <span className="stat-value">{tasks.length}</span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-label pending">Pending</span>
+          <span className="stat-value">{pendingCount}</span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-label completed">Completed</span>
+          <span className="stat-value">{counts.completed}</span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-label high">High priority</span>
+          <span className="stat-value">{highPriorityCount}</span>
+        </div>
+      </div>
 
       {error && (
         <div className="error-banner">
@@ -166,50 +172,57 @@ function App() {
         </div>
       )}
 
-      <div className="controls">
-        <TaskFilter filter={filter} counts={counts} onChange={setFilter} />
-        <input
-          className="controls-search"
-          type="search"
-          placeholder="Search tasks..."
-          aria-label="Search tasks"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <select
-          className="controls-sort"
-          aria-label="Sort tasks"
-          value={sortBy}
-          onChange={(e) => setSortBy(e.target.value)}
-        >
-          <option value="newest">Newest first</option>
-          <option value="oldest">Oldest first</option>
-          <option value="priority">Priority</option>
-          <option value="title">Title A–Z</option>
-        </select>
-      </div>
-
-      {loading && (
-        <div className="skeleton-list" aria-label="Loading tasks">
-          {[1, 2, 3, 4].map((n) => (
-            <div className="skeleton-card" key={n}>
-              <div className="skeleton-line short" />
-              <div className="skeleton-line medium" />
-              <div className="skeleton-line" />
-            </div>
-          ))}
+      <section className="board">
+        <div className="controls">
+          <TaskFilter filter={filter} counts={counts} onChange={setFilter} />
+          <div className="controls-search">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="search"
+              placeholder="Search tasks..."
+              aria-label="Search tasks"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <select
+            className="controls-sort"
+            aria-label="Sort tasks"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+          >
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="priority">Priority</option>
+            <option value="title">Title A–Z</option>
+          </select>
         </div>
-      )}
-      {!loading && !error && (
-        <TaskList
-          tasks={visibleTasks}
-          emptyMessage={query ? 'No tasks match your search' : EMPTY_MESSAGES[filter]}
-          paused={isFormOpen}
-          onToggle={handleToggle}
-          onEdit={openEditForm}
-          onDelete={handleDelete}
-        />
-      )}
+
+        {loading && (
+          <div className="skeleton-list" aria-label="Loading tasks">
+            {[1, 2, 3, 4].map((n) => (
+              <div className="skeleton-card" key={n}>
+                <div className="skeleton-line short" />
+                <div className="skeleton-line medium" />
+                <div className="skeleton-line" />
+              </div>
+            ))}
+          </div>
+        )}
+        {!loading && !error && (
+          <TaskList
+            tasks={visibleTasks}
+            emptyMessage={query ? 'No tasks match your search' : EMPTY_MESSAGES[filter]}
+            paused={isFormOpen}
+            onToggle={handleToggle}
+            onEdit={openEditForm}
+            onDelete={handleDelete}
+          />
+        )}
+      </section>
 
       {isFormOpen && (
         <TaskForm task={editingTask} onSubmit={handleSubmit} onCancel={closeForm} />

@@ -185,47 +185,69 @@ function TaskList({ tasks, emptyMessage, paused, onToggle, onEdit, onDelete }) {
 
   return (
     <section className="task-list">
-      <div className="task-list-controls">
-        <button className="task-list-arrow" onClick={() => goToCard(-1)}>
-          ‹
+      <div className="task-list-stage">
+        <button
+          className="task-list-arrow task-list-prev"
+          aria-label="Previous task"
+          onClick={() => goToCard(-1)}
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
         </button>
-        <button onClick={togglePlay}>{isPlaying ? 'Pause' : 'Play'}</button>
-        <button className="task-list-arrow" onClick={() => goToCard(1)}>
-          ›
+
+        <div
+          className="task-list-viewport"
+          ref={viewportRef}
+          tabIndex={0}
+          onKeyDown={handleKeyDown}
+          onMouseEnter={() => (hoverRef.current = true)}
+          onMouseLeave={() => (hoverRef.current = false)}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          onPointerLeave={handlePointerUp}
+          onClickCapture={handleClickCapture}
+        >
+          <div className="task-list-track" ref={trackRef}>
+            {Array.from({ length: copies }, (_, copy) =>
+              tasks.map((task) => (
+                <div className="task-list-slide" key={`${copy}-${task.id}`}>
+                  <TaskItem
+                    task={task}
+                    onToggle={onToggle}
+                    onEdit={onEdit}
+                    onDelete={onDelete}
+                    onDialogChange={handleDialogChange}
+                  />
+                </div>
+              )),
+            )}
+          </div>
+        </div>
+
+        <button
+          className="task-list-arrow task-list-next"
+          aria-label="Next task"
+          onClick={() => goToCard(1)}
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
         </button>
       </div>
 
-      <div
-        className="task-list-viewport"
-        ref={viewportRef}
-        tabIndex={0}
-        onKeyDown={handleKeyDown}
-        onMouseEnter={() => (hoverRef.current = true)}
-        onMouseLeave={() => (hoverRef.current = false)}
-        onFocus={handleFocus}
-        onBlur={handleBlur}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        onPointerLeave={handlePointerUp}
-        onClickCapture={handleClickCapture}
-      >
-        <div className="task-list-track" ref={trackRef}>
-          {Array.from({ length: copies }, (_, copy) =>
-            tasks.map((task) => (
-              <div className="task-list-slide" key={`${copy}-${task.id}`}>
-                <TaskItem
-                  task={task}
-                  onToggle={onToggle}
-                  onEdit={onEdit}
-                  onDelete={onDelete}
-                  onDialogChange={handleDialogChange}
-                />
-              </div>
-            )),
-          )}
-        </div>
+      <div className="task-list-footer">
+        <span className="task-list-status">
+          <span className={`task-list-status-dot${isPlaying ? ' playing' : ''}`} />
+          {tasks.length} {tasks.length === 1 ? 'task' : 'tasks'} · {isPlaying ? 'auto-scrolling' : 'paused'}
+        </span>
+        <button className="task-list-play" onClick={togglePlay}>
+          {isPlaying ? 'Pause' : 'Play'}
+        </button>
       </div>
     </section>
   )

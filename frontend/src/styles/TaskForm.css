@@ -44,12 +44,14 @@
   border-radius: var(--radius);
   font: inherit;
   font-weight: normal;
-  transition: border-color var(--transition);
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .task-form-field input:focus,
 .task-form-field textarea:focus {
   border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+  outline: none;
 }
 
 .task-form-field textarea {

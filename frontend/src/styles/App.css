@@ -1,20 +1,30 @@
 :root {
   --color-bg: #f5f6f8;
   --color-surface: #ffffff;
-  --color-border: #dfe2e6;
+  --color-surface-muted: #f8f9fb;
+  --color-border: #e2e5e9;
   --color-text: #1f2328;
   --color-muted: #6a717b;
-  --color-primary: #2f6fde;
-  --color-primary-hover: #245ac0;
-  --color-primary-soft: #eaf1fd;
-  --color-success: #1f8a4c;
-  --color-danger: #d1352b;
-  --color-danger-soft: #fdeceb;
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-soft: #eff6ff;
+  --color-success: #16a34a;
+  --color-success-text: #15803d;
+  --color-success-soft: #f0fdf4;
+  --color-warning: #d97706;
+  --color-warning-text: #b45309;
+  --color-warning-soft: #fffbeb;
+  --color-danger: #dc2626;
+  --color-danger-text: #b91c1c;
+  --color-danger-soft: #fef2f2;
   --color-skeleton: #e8eaed;
 
   --radius: 8px;
+  --radius-panel: 18px;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-panel: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.04);
   --shadow-raised: 0 6px 16px rgba(0, 0, 0, 0.1);
+  --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.18);
   --transition: 0.2s ease;
 }
 
@@ -79,24 +89,65 @@ button:disabled {
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .app-header h1 {
-  margin: 0 0 6px;
+  margin: 0;
   font-size: 28px;
 }
 
-.app-stats {
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
   display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  font-size: 14px;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.stat-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
   color: var(--color-muted);
 }
 
-.app-stats strong {
-  color: var(--color-text);
+.stat-label::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.stat-label.total::before {
+  background: var(--color-primary);
+}
+
+.stat-label.pending::before {
+  background: var(--color-warning);
+}
+
+.stat-label.completed::before {
+  background: var(--color-success);
+}
+
+.stat-label.high::before {
+  background: var(--color-danger);
+}
+
+.stat-value {
+  font-size: 26px;
+  font-weight: 700;
 }
 
 .error-banner {
@@ -109,7 +160,15 @@ button:disabled {
   border: 1px solid var(--color-danger);
   border-radius: var(--radius);
   background: var(--color-danger-soft);
-  color: var(--color-danger);
+  color: var(--color-danger-text);
+}
+
+.board {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
 }
 
 .controls {
@@ -117,35 +176,60 @@ button:disabled {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  margin-bottom: 16px;
+  padding: 16px;
 }
 
-.controls-search,
+.controls-search {
+  position: relative;
+  flex: 1;
+  min-width: 180px;
+}
+
+.controls-search svg {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  color: var(--color-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.controls-search input {
+  width: 100%;
+  padding-left: 36px;
+}
+
+.controls-search input,
 .controls-sort {
-  padding: 8px 12px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-right: 12px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
-  transition: border-color var(--transition);
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
-.controls-search {
-  flex: 1;
-  min-width: 180px;
+.controls-sort {
+  padding-left: 12px;
 }
 
-.controls-search:focus,
+.controls-search input:focus,
 .controls-sort:focus {
   border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+  outline: none;
 }
 
 .skeleton-list {
   display: flex;
   gap: 16px;
-  padding: 8px 0;
+  padding: 24px 16px;
   overflow: hidden;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
 }
 
 .skeleton-card {
@@ -200,6 +284,12 @@ button:disabled {
   background: var(--color-danger);
 }
 
+@media (max-width: 760px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media (max-width: 600px) {
   .app {
     padding: 20px 16px;
@@ -223,7 +313,7 @@ button:disabled {
     align-items: stretch;
   }
 
-  .controls-search,
+  .controls-search input,
   .controls-sort {
     min-height: 44px;
   }

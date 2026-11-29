@@ -36,24 +36,38 @@ function TaskItem({ task, onToggle, onEdit, onDelete, onDialogChange }) {
           aria-label={task.completed ? 'Mark as not completed' : 'Mark as completed'}
           onClick={() => onToggle(task.id)}
         >
-          {task.completed && '✓'}
+          {task.completed && (
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          )}
         </button>
         <h3 className="task-item-title">{task.title}</h3>
       </div>
 
-      {task.description && <p className="task-item-description">{task.description}</p>}
+      {task.description ? (
+        <p className="task-item-description">{task.description}</p>
+      ) : (
+        <p className="task-item-description empty">No description</p>
+      )}
 
-      <div className="task-item-actions">
-        <button className="task-item-icon" aria-label="Edit task" onClick={() => onEdit(task)}>
-          ✎
-        </button>
-        <button
-          className="task-item-icon"
-          aria-label="Delete task"
-          onClick={openConfirm}
-        >
-          🗑
-        </button>
+      <div className="task-item-footer">
+        <span className="task-item-status">{task.completed ? 'Completed' : 'Pending'}</span>
+        <div className="task-item-actions">
+          <button className="task-item-icon edit" aria-label="Edit task" onClick={() => onEdit(task)}>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+          </button>
+          <button className="task-item-icon delete" aria-label="Delete task" onClick={openConfirm}>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 6h18" />
+              <path d="M8 6V4h8v2" />
+              <path d="M19 6l-1 14H6L5 6" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       {isConfirmOpen && (
