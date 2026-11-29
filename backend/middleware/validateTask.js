@@ -1,6 +1,7 @@
 const PRIORITIES = ['low', 'medium', 'high'];
 
 function validateTask(req, res, next) {
+  // in Express 5 req.body is undefined when no JSON is sent
   const body = req.body;
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return res.status(400).json({ error: 'Request body must be a JSON object' });
@@ -33,6 +34,7 @@ function validateTask(req, res, next) {
   }
 
   body.title = title.trim();
+  // only POST gets a default, on PUT a missing priority means keep the current one
   if (req.method === 'POST' && priority === undefined) {
     body.priority = 'medium';
   }
@@ -41,7 +43,7 @@ function validateTask(req, res, next) {
 }
 
 function validateId(req, res, next) {
-  // Regex instead of Number() so values like "1.5", "1e3" or " 2" are rejected.
+  // regex instead of Number(), which would accept things like "1e3" or " 2"
   if (!/^[1-9]\d*$/.test(req.params.id)) {
     return res.status(400).json({ error: 'Task id must be a positive integer' });
   }

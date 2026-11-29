@@ -79,7 +79,7 @@
   color: #fff;
 }
 
-/* Bigger invisible hit area than the 24px circle */
+/* invisible 44px tap area around the 24px circle */
 .task-item-check::before {
   content: '';
   position: absolute;

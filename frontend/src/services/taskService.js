@@ -1,5 +1,6 @@
 const API_URL = 'http://localhost:4000/api/tasks'
 
+// all requests go through here so a non-2xx response turns into an Error with the server's message
 async function request(url, options = {}) {
   const res = await fetch(url, {
     headers: { 'Content-Type': 'application/json' },

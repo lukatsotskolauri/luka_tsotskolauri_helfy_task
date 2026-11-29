@@ -2,8 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import TaskItem from './TaskItem.jsx'
 import '../styles/TaskList.css'
 
-const SPEED = 40
-const STEP_DURATION = 450
+const SPEED = 40 // px per second
+const STEP_DURATION = 450 // ms for prev/next
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -14,6 +14,8 @@ function easeOutCubic(t) {
 function TaskList({ tasks, emptyMessage, paused, onToggle, onEdit, onDelete }) {
   const viewportRef = useRef(null)
   const trackRef = useRef(null)
+  // offset changes every frame, so it lives in a ref and is written straight to the DOM
+  // instead of state (state would re-render the whole list 60 times a second)
   const offsetRef = useRef(0)
   const stepRef = useRef(0)
   const setWidthRef = useRef(0)
@@ -31,6 +33,8 @@ function TaskList({ tasks, emptyMessage, paused, onToggle, onEdit, onDelete }) {
 
   const hasTasks = tasks.length > 0
 
+  // keeps the offset inside one set of cards; the extra "+ setWidth" handles negative values
+  // from dragging right. Since every copy looks the same, jumping back by a full set is invisible.
   function wrap(value) {
     const setWidth = setWidthRef.current
     if (!setWidth) return 0
@@ -46,6 +50,7 @@ function TaskList({ tasks, emptyMessage, paused, onToggle, onEdit, onDelete }) {
       stepRef.current = track.firstElementChild.offsetWidth + gap
       setWidthRef.current = stepRef.current * tasks.length
       offsetRef.current = wrap(offsetRef.current)
+      // enough copies to cover the screen plus one extra set to scroll into
       setCopies(Math.max(2, Math.ceil(viewportRef.current.offsetWidth / setWidthRef.current) + 1))
     })
     observer.observe(viewportRef.current)
@@ -59,6 +64,7 @@ function TaskList({ tasks, emptyMessage, paused, onToggle, onEdit, onDelete }) {
     let lastTime = performance.now()
 
     function frame(now) {
+      // capped so it doesn't jump forward after the tab was in the background
       const dt = Math.min((now - lastTime) / 1000, 0.1)
       lastTime = now
 
@@ -86,8 +92,8 @@ function TaskList({ tasks, emptyMessage, paused, onToggle, onEdit, onDelete }) {
     return () => cancelAnimationFrame(frameId)
   }, [hasTasks])
 
-  // Runs a frame later so the DOM already reflects a closed modal or a removed card.
-  // Removed elements never fire focusout/mouseleave, so the flags are re-read from the DOM.
+  // A deleted card or a closed modal never fires mouseleave/focusout, so the pause flags
+  // could get stuck. Re-read them from the DOM a frame later, after React has updated it.
   function syncPauseFlags() {
     requestAnimationFrame(() => {
       const viewport = viewportRef.current
@@ -156,7 +162,7 @@ function TaskList({ tasks, emptyMessage, paused, onToggle, onEdit, onDelete }) {
     if (!drag) return
 
     const dx = e.clientX - drag.startX
-    // Pointer capture only starts after a real move, so clicks on card buttons still work.
+    // only capture after a real move, otherwise clicking a button on a card wouldn't work
     if (!draggedRef.current && Math.abs(dx) > 5) {
       draggedRef.current = true
       animRef.current = null

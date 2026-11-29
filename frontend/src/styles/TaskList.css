@@ -36,6 +36,7 @@
 }
 
 .task-list-viewport {
+  /* clip instead of hidden: with hidden, tabbing to a card scrolls the viewport and breaks the offset */
   overflow: clip;
   padding: 8px 0;
   cursor: grab;

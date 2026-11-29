@@ -5,6 +5,7 @@ function notFound(req, res) {
 
 function errorHandler(err, req, res, next) {
   const status = err.status || 500;
+  // don't send internal error details to the client
   const message = status === 500 ? 'Internal server error' : err.message;
 
   if (status === 500) {

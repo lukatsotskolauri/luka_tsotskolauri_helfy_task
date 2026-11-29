@@ -90,7 +90,7 @@ function App() {
       closeForm()
     } catch (err) {
       showToast(err.message, 'error')
-      // Rethrow so the form stays open and shows the error.
+      // rethrow so TaskForm knows it failed and stays open with the message
       throw err
     }
   }

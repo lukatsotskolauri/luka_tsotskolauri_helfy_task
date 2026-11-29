@@ -3,6 +3,7 @@ const { validateTask, validateId } = require('../middleware/validateTask');
 
 const router = express.Router();
 
+// in-memory storage, resets every time the server restarts
 let tasks = [
   {
     id: 1,
@@ -69,6 +70,7 @@ router.put('/:id', validateId, validateTask, (req, res) => {
     return res.status(404).json({ error: 'Task not found' });
   }
 
+  // fields are picked one by one so id and createdAt can never be overwritten
   const { title, description, priority, completed } = req.body;
 
   task.title = title;
