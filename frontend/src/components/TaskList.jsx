@@ -5,19 +5,13 @@ import '../styles/TaskList.css'
 const SPEED = 40
 const STEP_DURATION = 450
 
-const EMPTY_MESSAGES = {
-  all: 'No tasks yet',
-  pending: 'No pending tasks',
-  completed: 'No completed tasks',
-}
-
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function easeOutCubic(t) {
   return 1 - Math.pow(1 - t, 3)
 }
 
-function TaskList({ tasks, filter, paused, onToggle, onEdit, onDelete }) {
+function TaskList({ tasks, emptyMessage, paused, onToggle, onEdit, onDelete }) {
   const viewportRef = useRef(null)
   const trackRef = useRef(null)
   const offsetRef = useRef(0)
@@ -186,7 +180,7 @@ function TaskList({ tasks, filter, paused, onToggle, onEdit, onDelete }) {
   }
 
   if (!hasTasks) {
-    return <p className="task-list-empty">{EMPTY_MESSAGES[filter]}</p>
+    return <p className="task-list-empty">{emptyMessage}</p>
   }
 
   return (

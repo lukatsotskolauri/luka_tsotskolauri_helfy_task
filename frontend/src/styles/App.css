@@ -112,6 +112,35 @@ button:disabled {
   color: var(--color-danger);
 }
 
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.controls-search,
+.controls-sort {
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  transition: border-color var(--transition);
+}
+
+.controls-search {
+  flex: 1;
+  min-width: 180px;
+}
+
+.controls-search:focus,
+.controls-sort:focus {
+  border-color: var(--color-primary);
+}
+
 .skeleton-list {
   display: flex;
   gap: 16px;
@@ -186,6 +215,16 @@ button:disabled {
   }
 
   button {
+    min-height: 44px;
+  }
+
+  .controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .controls-search,
+  .controls-sort {
     min-height: 44px;
   }
 

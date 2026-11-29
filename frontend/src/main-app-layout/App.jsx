@@ -11,9 +11,26 @@ import {
 } from '../services/taskService.js'
 import '../styles/App.css'
 
+const EMPTY_MESSAGES = {
+  all: 'No tasks yet',
+  pending: 'No pending tasks',
+  completed: 'No completed tasks',
+}
+
+const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 }
+
+const SORTERS = {
+  newest: (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+  oldest: (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
+  priority: (a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority],
+  title: (a, b) => a.title.localeCompare(b.title),
+}
+
 function App() {
   const [tasks, setTasks] = useState([])
   const [filter, setFilter] = useState('all')
+  const [search, setSearch] = useState('')
+  const [sortBy, setSortBy] = useState('newest')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [editingTask, setEditingTask] = useState(null)
@@ -106,11 +123,19 @@ function App() {
     completed: tasks.length - pendingCount,
   }
 
-  const filteredTasks = tasks.filter((task) => {
-    if (filter === 'pending') return !task.completed
-    if (filter === 'completed') return task.completed
-    return true
-  })
+  const query = search.trim().toLowerCase()
+  const visibleTasks = tasks
+    .filter((task) => {
+      if (filter === 'pending') return !task.completed
+      if (filter === 'completed') return task.completed
+      return true
+    })
+    .filter(
+      (task) =>
+        task.title.toLowerCase().includes(query) ||
+        task.description.toLowerCase().includes(query),
+    )
+    .sort(SORTERS[sortBy])
 
   return (
     <div className="app">
@@ -141,7 +166,28 @@ function App() {
         </div>
       )}
 
-      <TaskFilter filter={filter} counts={counts} onChange={setFilter} />
+      <div className="controls">
+        <TaskFilter filter={filter} counts={counts} onChange={setFilter} />
+        <input
+          className="controls-search"
+          type="search"
+          placeholder="Search tasks..."
+          aria-label="Search tasks"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <select
+          className="controls-sort"
+          aria-label="Sort tasks"
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+        >
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="priority">Priority</option>
+          <option value="title">Title A–Z</option>
+        </select>
+      </div>
 
       {loading && (
         <div className="skeleton-list" aria-label="Loading tasks">
@@ -156,8 +202,8 @@ function App() {
       )}
       {!loading && !error && (
         <TaskList
-          tasks={filteredTasks}
-          filter={filter}
+          tasks={visibleTasks}
+          emptyMessage={query ? 'No tasks match your search' : EMPTY_MESSAGES[filter]}
           paused={isFormOpen}
           onToggle={handleToggle}
           onEdit={openEditForm}
