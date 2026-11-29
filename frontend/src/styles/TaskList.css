@@ -1,0 +1,36 @@
+.task-list-controls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.task-list-viewport {
+  overflow: clip;
+  padding: 8px 0;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.task-list-viewport:active {
+  cursor: grabbing;
+}
+
+.task-list-track {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+}
+
+.task-list-slide {
+  flex: 0 0 280px;
+  user-select: none;
+}
+
+.task-list-empty {
+  padding: 48px 0;
+  text-align: center;
+  color: #6b7280;
+}

@@ -119,6 +119,7 @@ function App() {
       ) : (
         <TaskList
           tasks={filteredTasks}
+          filter={filter}
           onToggle={handleToggle}
           onEdit={openEditForm}
           onDelete={handleDelete}

@@ -1,0 +1,54 @@
+.task-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #9ca3af;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.task-item.priority-low {
+  border-left-color: #22c55e;
+}
+
+.task-item.priority-medium {
+  border-left-color: #f59e0b;
+}
+
+.task-item.priority-high {
+  border-left-color: #ef4444;
+}
+
+.task-item.completed .task-item-title {
+  text-decoration: line-through;
+  color: #6b7280;
+}
+
+.task-item-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #6b7280;
+  text-transform: capitalize;
+}
+
+.task-item-title {
+  margin: 0;
+  font-size: 16px;
+}
+
+.task-item-description {
+  margin: 0;
+  font-size: 14px;
+  color: #374151;
+}
+
+.task-item-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
